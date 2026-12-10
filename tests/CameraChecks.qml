@@ -595,16 +595,25 @@ ShellRoot {
         }
         function runPopupGeometry() {
             var popup = find(panel, function(i) { return i.cardOrigin !== undefined })
-            equal(popup.barH, 36, "bar thickness uses per-screen size, not window height")
+            equal(popup.barThickness, 36, "bar thickness uses per-screen size, not window height")
             equal(popup.anchoredOrigin.y, 36 + popup.gap, "popup opens below the bar")
             equal(popup.availableCardHeight, Math.max(120, popup.screenH - 36 - popup.gap - popup.margin), "available height uses bar thickness")
+            equal(popup._barStripSize, 36 + popup.gap, "bar strip uses thickness plus gap")
+            var overlay = find(popup, function(i) { return i.barPoint !== undefined })
             fakeBar.position = "bottom"
             equal(popup.anchoredOrigin.y, popup.screenH - 36 - popup.contentHeight - popup.gap, "popup opens above bottom bar")
+            equal(overlay.barPoint(100, 900).y, 900 - (popup.screenH - popup.anchorWindow.height), "bottom click maps into bar window")
             fakeBar.position = "left"
             equal(popup.anchoredOrigin.x, 36 + popup.gap, "popup opens beside left bar")
             fakeBar.position = "right"
             equal(popup.anchoredOrigin.x, popup.screenW - 36 - popup.contentWidth - popup.gap, "popup opens beside right bar")
+            equal(overlay.barPoint(900, 100).x, 900 - (popup.screenW - popup.anchorWindow.width), "right click maps into bar window")
             fakeBar.position = "top"
+            equal(overlay.barPoint(100, 10).x, 100, "top click keeps x")
+            equal(overlay.barPoint(100, 10).y, 10, "top click keeps y")
+            fakeBar.shell = undefined
+            equal(popup.barThickness, 28, "configured bar size when shell state is absent")
+            fakeBar.shell = {bar: {barSizeFor: function(screenName) { return 36 }}}
         }
         function runGeometry() {
             widget.open()
